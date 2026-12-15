@@ -37,10 +37,23 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/smoke_test.py
 
-  deploy:
-    name: Deploy to GitHub Pages
+  build:
+    name: Build Pages artifact
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [validate, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site (only the files the page needs)
+        run: mkdir _site && cp index.html papers.json _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -52,12 +65,5 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
-      - name: Build site (only the files the page needs)
-        run: mkdir _site && cp index.html papers.json _site/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
