@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<title>NeurIPS 2026 Reading Guide: Robot Learning &amp; RL</title>
-<meta name="description" content="A categorized NeurIPS 2026 reading guide for robot learning, vision-language-action models, world models and LLM RL (GRPO). Filter by topic and priority, search, and star papers.">
+<title>NeurIPS 2026 Reading Guide: RL Post-Training, Agents &amp; Systems</title>
+<meta name="description" content="57 NeurIPS 2026 papers on LLM RL post-training (GRPO/RLVR), LLM agents, RL for games and multi-agent systems, and RL training systems, each with a note on what to read for. Filter, search and star papers.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#fafaf7;--card:#fff;--tx:#1d1d1b;--mu:#6b6b66;--ac:#3b5bdb;--bd:#e3e3dc;--ok:#2b8a3e;--wn:#b36b00;--t2:#4b5563;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -18,54 +18,56 @@ input{width:100%;box-sizing:border-box;padding:10px;margin:8px 0 4px;border:1px 
 .m{font-size:.8rem;color:var(--mu);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .v{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
 .t1{background:var(--ac);color:#fff}.t2{background:var(--t2);color:#fff}.t3{border-color:var(--bd);color:var(--mu)}
-.ck{font-size:.75rem;font-weight:600}.read{color:var(--ok)}.skim{color:var(--wn)}
+.aw{border-color:var(--wn);color:var(--wn)}
+.au{font-size:.8rem;color:var(--mu);margin-top:2px}
 details{margin-top:6px;font-size:.9rem}summary{cursor:pointer;color:var(--ac);font-size:.85rem}
 .err{background:var(--card);border:1px solid var(--wn);border-radius:12px;padding:12px}
 code{font-size:.9em}
 footer{margin:22px 0;font-size:.82rem;color:var(--mu)}footer a{color:var(--ac)}
 </style></head><body>
 <h1>NeurIPS 2026 Reading Guide</h1>
-<p class="n">Robot learning, VLAs, world models and RL, sorted by topic and priority: <b>Top pick</b> › <b>Recommended</b> › <b>Worth a look</b>.
-Papers marked <span class="ck read">✓ read</span> or <span class="ck skim">✓ skim</span> were checked individually. Their notes come from abstracts only, so they report the authors' claims, not reproduced results.</p>
-<input id="q" type="search" placeholder="Search titles, notes, topics, posters…" aria-label="Search papers">
+<p class="n">LLM RL post-training, agents, games and the systems that train them, sorted by topic and priority: <b>Top pick</b> › <b>Recommended</b> › <b>Worth a look</b>.
+Every note comes from the abstract, so it reports the authors' claims, not reproduced results. "Check:" flags what to verify in the paper.</p>
+<input id="q" type="search" placeholder="Search titles, authors, notes, posters…" aria-label="Search papers">
 <div class="lbl">Topic</div><div class="r" id="cats"></div>
 <div class="lbl">Priority</div><div class="r" id="tiers"></div>
-<div class="r"><button class="chip" id="ck" aria-pressed="false">✓ Checked only</button><button class="chip" id="fv" aria-pressed="false">★ Starred</button><button class="chip" id="cp">Copy starred</button><button class="chip" id="rs">Reset</button></div>
+<div class="r"><button class="chip" id="fv" aria-pressed="false">★ Starred</button><button class="chip" id="cp">Copy starred</button><button class="chip" id="rs">Reset</button></div>
 <div class="n" id="c" aria-live="polite"></div><div id="l"></div>
-<footer>Poster locations come from the official NeurIPS 2026 program; confirm session times there. Each title links to its OpenReview page. Picks reflect robot-learning and RL interests, not paper quality. Some curated picks come from <a href="https://www.fracturedplane.com/blog/2026/12/12/NeurIPS2026-Reading-List.html">Fractured Plane's NeurIPS 2026 reading list</a>. Stars are saved in this browser only.</footer>
+<footer>Poster locations come from the official NeurIPS 2026 program; confirm session times there. Each title links to its OpenReview page. Picks reflect one reader's interests in RL post-training, agents and systems, not paper quality. Selected from all 9,274 accepted-paper abstracts in <a href="https://github.com/milarobotlearningcourse/neurips2026-papers">milarobotlearningcourse/neurips2026-papers</a>; a few came from <a href="https://www.fracturedplane.com/blog/2026/12/12/NeurIPS2026-Reading-List.html">Fractured Plane's reading list</a>. Stars are saved in this browser only.</footer>
 <script>
-const T={A:"RL post-training of VLAs",B:"RL algorithms",C:"LLM RL (GRPO/RLVR)",D:"World models",E:"VLA models",F:"Human video & latent actions",G:"Imitation & execution",H:"Hierarchy & skills",I:"Dexterity & humanoids",J:"Benchmarks"};
-// One priority scale; "checked" is a separate marker. src codes stay as in papers.json.
-const TIER={IR:1,B0:1,IS:2,B1:2,B2:3},TL={1:"Top pick",2:"Recommended",3:"Worth a look"},CHK={IR:"read",IS:"skim"};
+const T={A:"LLM RL post-training",B:"LLM agents",C:"Games & multi-agent RL",D:"RL training systems"};
+// src in papers.json is the priority code.
+const TIER={B0:1,B1:2,B2:3},TL={1:"Top pick",2:"Recommended",3:"Worth a look"};
 const KEY="neurips2026-stars",$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const url=id=>"https://openreview.net/forum?id="+encodeURIComponent(id);
-let P=[],S={cat:"",tier:"",q:"",ck:false,fo:false},fav=new Set;
+let P=[],S={cat:"",tier:"",q:"",fo:false},fav=new Set;
 try{fav=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...fav]))}catch(e){}};
 
-function readHash(){const h=new URLSearchParams(location.hash.slice(1));S.cat=T[h.get("cat")]?h.get("cat"):"";S.tier=TL[h.get("tier")]?h.get("tier"):"";S.q=h.get("q")||"";S.ck=h.get("checked")==="1"}
-function writeHash(){const h=new URLSearchParams();if(S.cat)h.set("cat",S.cat);if(S.tier)h.set("tier",S.tier);if(S.q)h.set("q",S.q);if(S.ck)h.set("checked","1");const s=h.toString();history.replaceState(null,"",s?"#"+s:location.pathname+location.search)}
+function readHash(){const h=new URLSearchParams(location.hash.slice(1));S.cat=T[h.get("cat")]?h.get("cat"):"";S.tier=TL[h.get("tier")]?h.get("tier"):"";S.q=h.get("q")||""}
+function writeHash(){const h=new URLSearchParams();if(S.cat)h.set("cat",S.cat);if(S.tier)h.set("tier",S.tier);if(S.q)h.set("q",S.q);const s=h.toString();history.replaceState(null,"",s?"#"+s:location.pathname+location.search)}
 
 function chips(id,items,key){const el=$(id);
   el.innerHTML=items.map(([k,l])=>`<button class="chip" data-k="${esc(k)}" aria-pressed="false">${esc(l)}</button>`).join("");
   el.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;S[key]=b.dataset.k;go()}}
 function sync(){
   for(const[id,key]of[["cats","cat"],["tiers","tier"]])[...$(id).children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===S[key]));
-  $("ck").setAttribute("aria-pressed",S.ck);$("fv").setAttribute("aria-pressed",S.fo);
+  $("fv").setAttribute("aria-pressed",S.fo);
   if($("q").value!==S.q)$("q").value=S.q}
 
-function card(p){const on=fav.has(p.id),c=CHK[p.src];
+function card(p){const on=fav.has(p.id);
   return `<div class="card"><div class="top"><a href="${url(p.id)}" target="_blank" rel="noopener">${esc(p.t)}</a><button class="st" data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="${on?"Unstar":"Star"}: ${esc(p.t)}" title="${on?"Unstar":"Star"}">${on?"★":"☆"}</button></div>`+
-  `<div class="m"><span class="v t${p.tier}">${TL[p.tier]}</span>${c?`<span class="ck ${c}">✓ ${c}</span>`:""}<span>${esc(T[p.cat])} · ${esc(p.loc)}</span></div>`+
+  (p.a?`<div class="au">${esc(p.a)}</div>`:"")+
+  `<div class="m"><span class="v t${p.tier}">${TL[p.tier]}</span>${p.aw?`<span class="v aw">${esc(p.aw)}</span>`:""}<span>${esc(T[p.cat])} · ${esc(p.loc)}</span></div>`+
   (p.n?`<details><summary>Why read it / what to check</summary><div>${esc(p.n)}</div></details>`:"")+`</div>`}
 
 function go(){writeHash();sync();const q=S.q.toLowerCase().trim();
-  const r=P.filter(p=>(!S.cat||p.cat===S.cat)&&(!S.tier||p.tier==S.tier)&&(!S.ck||CHK[p.src])&&(!S.fo||fav.has(p.id))&&(!q||p.hay.includes(q)));
+  const r=P.filter(p=>(!S.cat||p.cat===S.cat)&&(!S.tier||p.tier==S.tier)&&(!S.fo||fav.has(p.id))&&(!q||p.hay.includes(q)));
   $("c").textContent=`${r.length} of ${P.length} papers`+(fav.size?` · ${fav.size} starred`:"");
   $("l").innerHTML=r.length?r.map(card).join(""):`<p class="n">No papers match. Try <a href="#" id="rs2">resetting the filters</a>.</p>`;
   const r2=$("rs2");if(r2)r2.onclick=e=>{e.preventDefault();reset()}}
-function reset(){S={cat:"",tier:"",q:"",ck:false,fo:false};go()}
+function reset(){S={cat:"",tier:"",q:"",fo:false};go()}
 
 function flash(b,t){const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,1400)}
 function copy(b){const t=P.filter(p=>fav.has(p.id)).map(p=>p.t+" "+url(p.id)).join("\n");
@@ -74,13 +76,12 @@ function copy(b){const t=P.filter(p=>fav.has(p.id)).map(p=>p.t+" "+url(p.id)).jo
   navigator.clipboard?navigator.clipboard.writeText(t).then(()=>flash(b,"Copied"),fallback):fallback()}
 
 function init(data){
-  P=data.map((p,i)=>({...p,tier:TIER[p.src]||3,i,hay:[p.t,p.n,T[p.cat],p.loc,p.id].join(" ").toLowerCase()}))
-    .sort((a,b)=>a.tier-b.tier||(CHK[b.src]?1:0)-(CHK[a.src]?1:0)||a.i-b.i);
+  P=data.map((p,i)=>({...p,tier:TIER[p.src]||3,i,hay:[p.t,p.a,p.n,T[p.cat],p.loc,p.aw,p.id].join(" ").toLowerCase()}))
+    .sort((a,b)=>a.tier-b.tier||a.i-b.i);
   const cnt=k=>P.filter(p=>p.cat===k).length;
   chips("cats",[["","All topics"],...Object.entries(T).filter(([k])=>cnt(k)).map(([k,v])=>[k,`${v} (${cnt(k)})`])],"cat");
   chips("tiers",[["","Any priority"],...Object.entries(TL).map(([k,v])=>[k,`${v} (${P.filter(p=>p.tier==k).length})`])],"tier");
   $("q").oninput=e=>{S.q=e.target.value;go()};
-  $("ck").onclick=()=>{S.ck=!S.ck;go()};
   $("fv").onclick=()=>{S.fo=!S.fo;go()};
   $("cp").onclick=e=>copy(e.currentTarget);
   $("rs").onclick=reset;

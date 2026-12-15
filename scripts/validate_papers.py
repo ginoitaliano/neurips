@@ -11,9 +11,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REQUIRED = {"id": str, "t": str, "cat": str, "src": str, "loc": str, "n": str}
+REQUIRED = {"id": str, "t": str, "a": str, "cat": str, "src": str, "loc": str, "aw": str, "n": str}
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{10}$")
-LOC_RE = re.compile(r"^(Atlanta|Sydney|Paris) #[APS]\d+$")
+LOC_RE = re.compile(r"^(Atlanta|Sydney|Paris) · Poster Session \d+ · #[APS]\d+$")
+AWARDS = {"", "Oral", "Spotlight"}
 
 errors, warnings = [], []
 
@@ -61,8 +62,12 @@ def main():
             errors.append(f"{where}: src '{p['src']}' not in {sorted(tiers)}")
         if not LOC_RE.match(p["loc"]):
             warnings.append(f"{where}: unusual poster location '{p['loc']}'")
-        if p["src"] in ("IR", "IS") and not p["n"].strip():
-            warnings.append(f"{where}: checked paper has no note")
+        if p["aw"] not in AWARDS:
+            errors.append(f"{where}: aw '{p['aw']}' not in {sorted(AWARDS)}")
+        if not p["a"].strip():
+            warnings.append(f"{where}: no authors")
+        if not p["n"].strip():
+            warnings.append(f"{where}: no note")
 
     ids = Counter(p.get("id") for p in papers if isinstance(p, dict))
     titles = Counter(p.get("t", "").strip().lower() for p in papers if isinstance(p, dict))
@@ -73,7 +78,7 @@ def main():
     for loc, v in locs.items():
         if v > 1:
             names = [p["t"][:40] for p in papers if p.get("loc") == loc]
-            warnings.append(f"poster board '{loc}' shared by {v} papers: {names} (check the program)")
+            errors.append(f"poster board '{loc}' (same session) shared by {v} papers: {names}")
 
     for w in warnings:
         print(f"::warning file=papers.json::{w}")
